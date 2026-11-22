@@ -229,10 +229,13 @@ Your support helps keep development active and appreciated. 💙
 
 You might also like these projects:
 
-- [🦎 salamander-trackers](https://github.com/xXSalamanderXx/salamander-trackers)
-- [🔎 RLSBB-Search-Plus](https://github.com/xXSalamanderXx/RLSBB-Search-Plus)
 - [🦁 SlimBrave](https://github.com/xXSalamanderXx/SlimBrave)
+- [🦎 salamander-trackers](https://github.com/xXSalamanderXx/salamander-trackers)
+- [📜 Salamander-Userscripts](https://github.com/xXSalamanderXx/Salamander-Userscripts)
+- [🔎 RLSBB-Search-Plus](https://github.com/xXSalamanderXx/RLSBB-Search-Plus)
 - [📷️ Caesium Image Compressor - Linux](https://github.com/xXSalamanderXx/caesium-image-compressor-linux)
+- [📚 Arvio-Catalogs](https://github.com/xXSalamanderXx/Arvio-Catalogs)
+- [🐺 librewolf-one](https://github.com/xXSalamanderXx/librewolf-one)
 
 ---
 
