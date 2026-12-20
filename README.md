@@ -1,6 +1,6 @@
 # HD-Encode Search+ 🔎🟥
 
-[![HDEncode_Search_+.png](https://i.postimg.cc/bJzb61HD/HDEncode_Search_+.png)](https://postimg.cc/DWM80JNn)
+[![HDEncode-Search-Plus.png](https://i.postimg.cc/gJqfXwQR/HDEncode-Search-Plus.png)](https://postimg.cc/Kkj9CYZv)
 
 A userscript that upgrades HDEncode with instant filtering, fast parallel page scanning, smart search, sorting, filter presets, quick release tools and a modern light / dark interface.
 
