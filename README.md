@@ -20,7 +20,8 @@ Built for people who want to find releases faster without fighting the default l
 - ↕️ **Advanced sorting**: name A–Z / Z–A, highest rated, most downloaded, newest year, largest or smallest
 - 🔖 **Filter presets**: save your favourite filter combinations and apply them in one click
 - 🧰 **Release tools** on every release: **IMDb**, **Trailer**, **Links** and **NFO**, without leaving the listing
-- 📥 **Download link pills** in HDEncode's host colours (Rapidgator, Nitroflare, Uploady, Mega, 1Fichier, Uploadgig, Katfile, FileFox, DDL…) with a **one-click copy-link** button
+- 🔓 **Unlock links in place**: pass the site's link check right inside the **Links** panel, no new tab, and the links are remembered
+- 📥 **Download link pills** in HDEncode's host colours (Rapidgator, Nitroflare, Uploady, Mega, 1Fichier, Uploadgig, Katfile, FileFox, DDL…) with a **one-click copy** circle at the end
 - 🎨 **Light / dark / auto themes** with 8 accent colours (HDEncode red by default), or any colour you pick
 - 📌 **Sticky bar** that stays on screen while you scroll, and **minimises to a floating, draggable logo**
 - 🔔 **Notifications** when a search finishes, stops or fails, with handy actions like **Undo** and **Try again**
@@ -67,10 +68,17 @@ Every release gets a small row of buttons:
 - **Links** shows the release's download links, grouped by host in HDEncode's host colours, with **Copy all**.
 - **NFO** shows the release's media info, with **Copy** and **Open release**.
 
-HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock here** button: it brings the site's own check into the Links panel, so you can pass it without leaving the listing, and the links appear right there. **Open release page** still unlocks in a new tab if you prefer, and open panels update by themselves when you do.
+### 🔓 Unlocking Links
+HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it: you always pass the site's own check yourself. It just makes that quicker:
+- A locked release's **Links** panel shows which hosts it offers, with an **Unlock here** button.
+- **Unlock here** brings the site's check into the panel, trimmed down to just the check and styled to match. Complete it and press the site's button.
+- The links appear right there, in the same open panel, and the card stays where it was on screen. No new tab, no losing your place.
+- Unlocked links are **remembered** (a green dot marks those releases), so next time the panel is instant. With **Remember unlocked links** off, they're shown once but not saved.
+- Prefer the old way? **Open release page** unlocks in a new tab, and any open panel fills in by itself when you do.
 
 ### 📥 Download Links
 On a release page, the real download links in the post become accent pills, with a download symbol at the end ringed in the host's colour.
+The same pills are used in the **Links** panel on the listings.
 - **Click the symbol** to copy the download link to your clipboard. It turns into a green check and a notification confirms the copy. Keyboard users can press <kbd>Enter</kbd> on it.
 - **Click the name** to open the link as normal.
 - Only real download links inside the release post are highlighted. Provider names in plain text or sentences, titles, tags, comments, sidebars and site links are ignored, and so are labels with extra words like `Rapidgator Search`. Labels such as `NiTROFLARE Backup`, `Mirror` or `UPLOADY Part 2` still count.
@@ -92,6 +100,8 @@ Toasts at the top of the page keep you posted:
 - **Search failed**: with **Try again**
 - **Filters cleared**: with **Undo**
 - **Link copied**: which host's link went to your clipboard
+- **Links unlocked**: how many links were found and saved
+- **Preset applied / deleted**: with **Undo**
 - **Tip hidden**: with a shortcut to **Settings** and **Undo**
 
 ### ⚙️ Settings
@@ -176,7 +186,7 @@ Upgrading from v1? Your saved filters, remembered-filter choices and presets car
 2. Type in the search box to filter the loaded releases instantly.
 3. Narrow down with DV / HDR, resolution, rating, size or group, and pick a sort order. Save combinations you use often as a **preset**.
 4. Press **Search** (or <kbd>Enter</kbd>) to scan the pages of the listing. Press **Stop** to end early.
-5. Use **IMDb**, **Trailer**, **Links** and **NFO** on any release.
+5. Use **IMDb**, **Trailer**, **Links** and **NFO** on any release. On a locked release, press **Unlock here** in the Links panel.
 6. Press **Clear** to reset all filters.
 7. Click ⚙️ for settings, ❤️ to support development, or ⌃ to minimise the bar to a floating logo you can drag anywhere.
 

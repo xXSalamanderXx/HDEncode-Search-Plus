@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.0
+// @version      2.1.1
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.1';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -1388,7 +1388,7 @@
             const m = getMeta(item);
             item.querySelector('.fsp-cardbar')?.classList.toggle('fsp-saved', !!savedLinksFor(m.linkKey));
             const panel = item.querySelector('.fsp-cardpanel[data-panel="links"]');
-            if (panel && !panel.hidden && (savedLinksFor(m.linkKey) || !panel.querySelector('.fsp-unlock'))) fillLinksPanel(panel, item);
+            if (panel && !panel.hidden && (savedLinksFor(m.linkKey) || (!panel.querySelector('.fsp-unlock') && !panel.dataset.unsaved))) fillLinksPanel(panel, item);
         }
         state.observer?.takeRecords();
     }
@@ -1475,6 +1475,7 @@
     function fillLinksPanel(panel, item) {
         const m = getMeta(item);
         const saved = savedLinksFor(m.linkKey);
+        delete panel.dataset.unsaved;
         panel.replaceChildren();
         if (saved) {
             const head = document.createElement('div');
@@ -1488,7 +1489,7 @@
         }
         panel.innerHTML = loadingHTML('Checking the release page…');
         fetchRelease(m.url).then(info => {
-            if (!panel.isConnected || savedLinksFor(m.linkKey)) return; // saved meanwhile: refreshSavedIndicators redraws it
+            if (!panel.isConnected || savedLinksFor(m.linkKey) || panel.dataset.unsaved || panel.querySelector('.fsp-unlock')) return; // drawn meanwhile
             const hosts = info.hosts.length
                 ? `<div class="fsp-cp-hosts">${info.hosts.map(h => `<span class="fsp-hostchip" style="--fsp-host:${escapeHTML(h.color || OTHER_HOST_COLOR)}"><i></i>${escapeHTML(h.name)}</span>`).join('')}</div>`
                 : '';
@@ -1527,6 +1528,8 @@
         frame.name = `${UNLOCK_FRAME}-${Date.now().toString(36)}`;
         frame.title = "The site's link check";
         frame.className = 'fsp-unlock-frame';
+        // No allow-top-navigation: nothing in the frame can reload or redirect this listing.
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
         frame.src = m.url;
         let ready = false;
         const reveal = () => {
@@ -1535,15 +1538,16 @@
             panel.querySelector('.fsp-unlock-wait')?.remove();
             frame.classList.add('fsp-ready');
         };
-        unlockFrames.set(frame, { reveal, check: final => checkUnlockFrame(frame, panel, m, final) });
+        unlockFrames.set(frame, { reveal, check: final => checkUnlockFrame(frame, panel, item, final) });
         frame.addEventListener('load', () => {
             if (!frame.isConnected) return;
             let doc = null;
             try { doc = frame.contentDocument; } catch (_) { doc = null; }
+            if (doc && doc.URL === 'about:blank') return; // the empty document some browsers report before the page
             if (!doc?.body) return unlockProblem(panel, m, "The release page couldn't be shown here.");
             // The script may not run inside frames (a userscript manager setting): trim the page from here instead.
             if (!doc.documentElement.classList.contains('fsp-unlock-page')) trimUnlockPage(doc);
-            if (checkUnlockFrame(frame, panel, m, true)) return;
+            if (checkUnlockFrame(frame, panel, item, true)) return;
             reveal();
         });
         panel.querySelector('.fsp-unlock-box').append(frame);
@@ -1551,15 +1555,15 @@
     }
 
     // Reads the links out of an unlock frame once the site shows them, and saves them. True when done.
-    function checkUnlockFrame(frame, panel, m, final) {
+    function checkUnlockFrame(frame, panel, item, final) {
         if (!frame.isConnected) return true;
+        const m = getMeta(item);
         let doc = null;
         try { doc = frame.contentDocument; } catch (_) { doc = null; }
         if (!doc?.body) return false;
         const links = collectLinks(doc.body);
         if (links.length) {
-            saveReleaseLinks(m.linkKey, doc.querySelector('h1')?.textContent?.trim() || m.title, links);
-            unlockDone(m, links.length);
+            unlockDone(panel, item, links, doc.querySelector('h1')?.textContent?.trim() || m.title);
             return true;
         }
         if (final && !doc.querySelector('.content-protector-access-form')) {
@@ -1575,6 +1579,10 @@
         html.classList.add('fsp-unlock-page');
         html.dataset.fspTheme = document.documentElement.dataset.fspTheme || resolveTheme();
         html.style.setProperty('--fsp-accent', settings.accent);
+        // The site's form jumps to #unlocked after posting, which can scroll the listing around the frame too.
+        for (const form of doc.querySelectorAll('.content-protector-access-form form[action*="#"]')) {
+            form.setAttribute('action', form.getAttribute('action').replace(/#.*$/, ''));
+        }
         if (doc !== document && !doc.getElementById('hdencode-search-plus-styles')) {
             const style = doc.createElement('style');
             style.id = 'hdencode-search-plus-styles';
@@ -1583,11 +1591,38 @@
         }
     }
 
-    function unlockDone(m, count) {
+    // The links are out: show them in this release's panel, keep it open, and keep the card where it was on screen.
+    function unlockDone(panel, item, links, title) {
+        const m = getMeta(item);
+        const topBefore = item.getBoundingClientRect().top;
+        saveReleaseLinks(m.linkKey, title, links);
         state.links = store.get('links', {}) || {};
-        refreshSavedIndicators();
-        renderLinksCount();
-        showToast(`Unlocked: ${plural(count, 'download link')} saved for this release.`, { tone: 'success' });
+        if (savedLinksFor(m.linkKey)) {
+            panel.replaceChildren(); // drops the frame, so the refresh below draws the saved links
+            refreshSavedIndicators();
+            renderLinksCount();
+        } else {
+            // "Remember unlocked links" is off: show them for now without saving, and keep them until the panel closes.
+            panel.dataset.unsaved = '1';
+            const head = document.createElement('div');
+            head.className = 'fsp-cp-head';
+            head.innerHTML = `<b>Download links</b><span>${plural(links.length, 'link')} · not saved</span>`;
+            head.append(copyButton('Copy all', links.map(l => l.url).join('\n'), `${links.length} links`));
+            panel.replaceChildren(head, renderLinkGroups(links.map(l => [l.host, l.url])));
+        }
+        panel.hidden = false;
+        const btn = item.querySelector('.fsp-cb[data-tool="links"]');
+        btn?.setAttribute('aria-expanded', 'true');
+        btn?.classList.add('fsp-on');
+        state.observer?.takeRecords();
+        const moved = item.getBoundingClientRect().top - topBefore;
+        if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+        const r = panel.getBoundingClientRect();
+        if (r.bottom > innerHeight || r.top < 0) panel.scrollIntoView({ block: 'nearest' });
+        panel.setAttribute('tabindex', '-1');
+        panel.focus({ preventScroll: true }); // focus was inside the frame that just went away
+        const saved = !!savedLinksFor(m.linkKey);
+        showToast(`Unlocked: ${plural(links.length, 'download link')}${saved ? ' saved for this release' : ''}.`, { tone: 'success' });
     }
 
     function unlockProblem(panel, m, text) {
@@ -2139,6 +2174,7 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
 .fsp-cp-locked { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .fsp-cp-locked > div { flex: 1 1 220px; display: flex; flex-direction: column; gap: 3px; }
 .fsp-cp-locked > div > span { color: var(--fsp-muted); }
+.fsp-cardpanel:focus { outline: none; }
 .fsp-cp-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* "Unlock here": the release page in a frame, trimmed to the site's check */
@@ -3311,8 +3347,13 @@ kbd {
     function boot() {
         injectStyles();
         if (inUnlockFrame) {
+            // Inside "Unlock here": no bar, no shortcuts, nothing that could move the listing. Just the check.
             trimUnlockPage(document);
+            buildProviders();
+            applySettings();
+            watchReleasePage();
             try { window.parent.postMessage(`${UNLOCK_FRAME}:ready`, location.origin); } catch (_) { /* parent gone */ }
+            return;
         }
         buildProviders();
         state.hlWant = settings.highlight ? settings.keywords : 'off';
