@@ -67,10 +67,10 @@ Every release gets a small row of buttons:
 - **Links** shows the release's download links, grouped by host in HDEncode's host colours, with **Copy all**.
 - **NFO** shows the release's media info, with **Copy** and **Open release**.
 
-HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock on release page** button. Open panels update by themselves when you unlock a release in another tab.
+HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock here** button: it brings the site's own check into the Links panel, so you can pass it without leaving the listing, and the links appear right there. **Open release page** still unlocks in a new tab if you prefer, and open panels update by themselves when you do.
 
 ### 📥 Download Links
-On a release page, the real download links in the post become accent pills, ringed in their host's colour, with a download symbol on the left.
+On a release page, the real download links in the post become accent pills, with a download symbol at the end ringed in the host's colour.
 - **Click the symbol** to copy the download link to your clipboard. It turns into a green check and a notification confirms the copy. Keyboard users can press <kbd>Enter</kbd> on it.
 - **Click the name** to open the link as normal.
 - Only real download links inside the release post are highlighted. Provider names in plain text or sentences, titles, tags, comments, sidebars and site links are ignored, and so are labels with extra words like `Rapidgator Search`. Labels such as `NiTROFLARE Backup`, `Mirror` or `UPLOADY Part 2` still count.
