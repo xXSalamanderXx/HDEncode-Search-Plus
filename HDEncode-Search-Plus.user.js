@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.2
+// @version      2.1.3
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.2';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.3';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -1179,11 +1179,10 @@
     }
 
     function renderPagination() {
-        const hosts = [$('f-custom-pagination'), $('fsp-bottom-pagination')].filter(Boolean);
-        for (const host of hosts) {
-            host.replaceChildren();
-            if (state.pagerHTML) host.append(buildPager());
-        }
+        const host = $('f-custom-pagination');
+        if (!host) return;
+        host.replaceChildren();
+        if (state.pagerHTML) host.append(buildPager());
     }
 
     // ---------- page scanning ----------
@@ -2014,23 +2013,29 @@ html.fsp-anim #${BAR_ID} #f-progress-bar {
 
 /* pagination */
 #${BAR_ID} #f-custom-pagination:not(:empty) { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--fsp-edge); }
-#${BAR_ID} .fsp-pages, .fsp-bottom-pages .fsp-pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-#${BAR_ID} .fsp-pages a, #${BAR_ID} .fsp-pages span, .fsp-bottom-pages .fsp-pages a, .fsp-bottom-pages .fsp-pages span {
+#${BAR_ID} .fsp-pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#${BAR_ID} .fsp-pages a, #${BAR_ID} .fsp-pages span {
     display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 32px; padding: 0 10px;
     border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
 }
-#${BAR_ID} .fsp-pages a, .fsp-bottom-pages .fsp-pages a { color: var(--fsp-text); background: var(--fsp-field); border: 1px solid var(--fsp-edge); transition: all .15s; }
-#${BAR_ID} .fsp-pages a:hover, .fsp-bottom-pages .fsp-pages a:hover { border-color: var(--fsp-a-edge); color: var(--fsp-a-text); transform: translateY(-1px); }
-#${BAR_ID} .fsp-pages .fsp-current, .fsp-bottom-pages .fsp-pages .fsp-current { color: #fff; background: linear-gradient(180deg, var(--fsp-a-hi), var(--fsp-a)); border: 1px solid transparent; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
-#${BAR_ID} .fsp-pages .fsp-gap, .fsp-bottom-pages .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
-#${BAR_ID} .fsp-pages .fsp-off, .fsp-bottom-pages .fsp-pages .fsp-off { color: var(--fsp-muted); border: 1px solid var(--fsp-edge); opacity: .5; cursor: default; }
-#${BAR_ID} .fsp-pages .fsp-busy, .fsp-bottom-pages .fsp-pages .fsp-busy { cursor: progress; opacity: .7; pointer-events: none; }
-.fsp-bottom-pages:not(:empty) {
-    margin: 16px 0 24px; padding: 14px 16px; border-radius: 16px; background: var(--fsp-bg); border: 1px solid var(--fsp-edge);
-    box-shadow: var(--fsp-shadow); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+#${BAR_ID} .fsp-pages a { color: var(--fsp-text); background: var(--fsp-field); border: 1px solid var(--fsp-edge); transition: all .15s; }
+#${BAR_ID} .fsp-pages a:hover { border-color: var(--fsp-a-edge); color: var(--fsp-a-text); transform: translateY(-1px); }
+#${BAR_ID} .fsp-pages .fsp-current { color: #fff; background: linear-gradient(180deg, var(--fsp-a-hi), var(--fsp-a)); border: 1px solid transparent; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+#${BAR_ID} .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
+#${BAR_ID} .fsp-pages .fsp-off { color: var(--fsp-muted); border: 1px solid var(--fsp-edge); opacity: .5; cursor: default; }
+#${BAR_ID} .fsp-pages .fsp-busy { cursor: progress; opacity: .7; pointer-events: none; }
+/* back to top (bottom right, near the end of the page) */
+.fsp-totop {
+    position: fixed; right: 20px; bottom: 20px; z-index: 2147483644; width: 46px; height: 46px; padding: 0; margin: 0;
+    display: grid; place-items: center; border-radius: 14px; cursor: pointer; color: var(--fsp-a-text);
+    border: 1px solid color-mix(in srgb, var(--fsp-a) 35%, var(--fsp-edge)); background: var(--fsp-bg);
+    box-shadow: 0 10px 28px rgba(0,0,0,.35), 0 0 0 4px color-mix(in srgb, var(--fsp-a) 10%, transparent);
+    opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
 }
-.fsp-bottom-pages .fsp-pages { justify-content: center; }
-html.fsp-bar-collapsed .fsp-bottom-pages { display: none !important; }
+.fsp-totop.fsp-show { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .2s ease, visibility 0s; }
+.fsp-totop:hover { transform: translateY(-2px); border-color: var(--fsp-a-edge); }
+.fsp-totop:focus-visible { outline: 2px solid var(--fsp-a); outline-offset: 2px; }
+.fsp-totop svg { width: 22px; height: 22px; }
 
 /* compact */
 html.fsp-compact #${BAR_ID} { padding: 10px 12px 12px; border-radius: 14px; }
@@ -2727,7 +2732,34 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         $('fsp-logo')?.focus({ preventScroll: true });
     }
 
-    // While the sticky bar is pinned to the top it drops the tip, tips and pagination.
+    // Back to top: bottom right, shown once the end of the page is in reach.
+    function buildToTop() {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fsp-totop fsp-ui';
+        btn.title = 'Back to top';
+        btn.setAttribute('aria-label', 'Back to top');
+        btn.innerHTML = ICON.collapse;
+        btn.addEventListener('click', () => {
+            scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+            $('fsp-logo')?.focus({ preventScroll: true });
+        });
+        document.body.append(btn);
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const toEnd = document.documentElement.scrollHeight - (scrollY + innerHeight);
+            const show = scrollY > innerHeight && toEnd < Math.max(innerHeight * 1.5, 900);
+            btn.classList.toggle('fsp-show', show);
+            btn.tabIndex = show ? 0 : -1;
+        };
+        const soon = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+        addEventListener('scroll', soon, { passive: true });
+        addEventListener('resize', soon, { passive: true });
+        update();
+    }
+
+    // While the sticky bar is pinned to the top it drops the tip, tips and pagination (until the end of the releases).
     function watchSticky(bar) {
         const sentinel = document.createElement('div');
         sentinel.className = 'fsp-sentinel fsp-ui';
@@ -2758,9 +2790,15 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
             void bar.offsetHeight;
             if (prev) html.setProperty('overflow-anchor', prev); else html.removeProperty('overflow-anchor');
         };
+        // At the end of the releases the bar grows back to full size, so its pager is there without scrolling up.
+        // Two thresholds, so the bar doesn't flicker at the edge.
+        let atEnd = false;
         const check = () => {
             queued = false;
-            const stuck = settings.sticky && !settings.collapsed && sentinel.getBoundingClientRect().top < top - 1;
+            const left = (state.root?.getBoundingClientRect().bottom ?? Infinity) - innerHeight;
+            const toDocEnd = document.documentElement.scrollHeight - (scrollY + innerHeight);
+            atEnd = atEnd ? (left < 400 || toDocEnd < 300) : (left < 150 || toDocEnd < 80);
+            const stuck = settings.sticky && !settings.collapsed && !atEnd && sentinel.getBoundingClientRect().top < top - 1;
             if (stuck !== bar.classList.contains('fsp-stuck')) setStuck(stuck);
         };
         state.checkSticky = () => { measure(); check(); };
@@ -2780,11 +2818,7 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         state.root.before(bar);
         // In the posts column, right under the bar, so it lines up with the releases.
         bar.after(buildEmptyState());
-        // The same pager again under the releases, so the next page is there at the end of the scroll.
-        const bottom = document.createElement('div');
-        bottom.id = 'fsp-bottom-pagination';
-        bottom.className = 'fsp-ui fsp-bottom-pages';
-        state.root.after(bottom);
+        buildToTop();
         watchSticky(bar);
         buildFab();
         $('fsp-empty-clear').addEventListener('click', () => clearFilters());
