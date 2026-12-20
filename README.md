@@ -1,212 +1,191 @@
-# HD-Encode Search+
+# HD-Encode Search+ 🔎🟥
 
 [![HDEncode_Search_+.png](https://i.postimg.cc/bJzb61HD/HDEncode_Search_+.png)](https://postimg.cc/DWM80JNn)
 
-### 🔎 Advanced HDEncode Userscript Bringing a Smarter Search, Advanced Search Result Filters, Improved Pagination of Results and Specific Search Shortcuts.
+A userscript that upgrades HDEncode with instant filtering, fast parallel page scanning, smart search, sorting, filter presets, quick release tools and a modern light / dark interface.
+
+Built for people who want to find releases faster without fighting the default layout.
 
 [![](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://buymeacoffee.com/SinZZzz)
 
 [![Release](https://img.shields.io/github/v/release/xXSalamanderXx/HDEncode-Search-Plus?style=for-the-badge)](https://github.com/xXSalamanderXx/HDEncode-Search-Plus/releases) [![Top language](https://img.shields.io/github/languages/top/xXSalamanderXx/HDEncode-Search-Plus?style=for-the-badge)](https://github.com/xXSalamanderXx/HDEncode-Search-Plus) [![License](https://img.shields.io/github/license/xXSalamanderXx/HDEncode-Search-Plus?style=for-the-badge)](./LICENSE)
 
+---
+
+## Highlights ✨
+
+- ⚡ **Fast parallel scanning**: **Search** loads the pages of a listing several at a time, in order, with duplicates removed
+- 🔎 **Instant live filtering**: type and the loaded releases filter immediately, even with hundreds of results
+- 🎛️ **Filters**: Dolby Vision, HDR, resolution, minimum IMDb rating, size range (GB and MB) and release group
+- ↕️ **Advanced sorting**: name A–Z / Z–A, highest rated, most downloaded, newest year, largest or smallest
+- 🔖 **Filter presets**: save your favourite filter combinations and apply them in one click
+- 🧰 **Release tools** on every release: **IMDb**, **Trailer**, **Links** and **NFO**, without leaving the listing
+- 📥 **Download link pills** in HDEncode's host colours (Rapidgator, Nitroflare, Uploady, Mega, 1Fichier, Uploadgig, Katfile, FileFox, DDL…) with a **one-click copy-link** button
+- 📋 **Copy links**: copy the download links of every visible release at once
+- 🎨 **Light / dark / auto themes** with 8 accent colours (HDEncode red by default), or any colour you pick
+- 📌 **Sticky bar** that stays on screen while you scroll, and **minimises to a floating, draggable logo**
+- 🔔 **Notifications** when a search finishes, stops or fails, with handy actions like **Undo** and **Try again**
+- ⌨️ **Keyboard shortcuts**, and **settings shared** across all HDEncode domains and open tabs
 
 ---
 
-## 🔥 Highlights: 
+## Features 🧩
 
-### 🗃️ Advanced Filtering and Sorting
+### 🔎 Search & Scanning
+- **Live filtering:** typing in the search box filters the releases already on the page straight away.
+- **Search button / Enter:** scans the pages of the current listing. Pages load in parallel (3 at a time by default, adjustable from 1 to 6) and are added in page order. Duplicates are skipped, and the scan stops by itself at the last page.
+- **Safety cap:** HDEncode's home, tag and quality pages don't say how many pages they have (the home page alone goes back more than 10,000), so a scan of those stops after 100 pages. Change it in **Settings → Page scanning**.
+- **Progress bar and status** show how many pages and releases have been scanned. **Stop** ends a scan at any time.
+- **Custom pagination:** the site's page numbers are replaced with cleaner buttons that match the bar.
 
-#### Row 1: Main filters and section navigation
+### 🔤 Smart Search
+Click **Search tips** under the search box for a quick reminder of everything below.
 
-| Control | Description |
-|---|---|
-| Dolby Vision | Show only Dolby Vision releases |
-| HDR | Show only HDR releases |
-| All Resolutions | Filter by 2160p, 1080p or 720p |
-| Minimum Rating | Hide releases below this IMDb rating |
-| Min GB / Max GB | Filter by file size |
-| Movies | Reload to the Movies page |
-| TV Shows | Reload to the TV Shows page |
-| TV Packs | Reload to the TV Packs page |
-| Top Downloads | Reload to the Top Downloads page |
-| 4K UHD | Reload to the 2160p quality page |
+| You type | It finds |
+| --- | --- |
+| `cat in the hat 2160p` | Words in that order, ignoring dots, dashes and spaces (finds `The.Cat.In.The.Hat.2003.2160p`) |
+| `"web-dl"` | An exact phrase that must also appear |
+| `-remux` | Hides releases containing that whole word |
 
-#### Row 2: Search, groups, loading and reset
+Matching ignores case and accents.
 
-| Control | Description |
-|---|---|
-| All Release Groups | Filter by release group, populated dynamically from current visible results |
-| Search anything... | Free-text search across release info |
-| Search | Start multi-page search/loading |
-| Stop Page Loading | Safely abort an active search |
-| Clear | Safely reset filters, stopping active searches first when needed |
+### 🎛️ Filters
+- **Dolby Vision** and **HDR** toggle chips, read from HDEncode's own DV and HDR badges
+- **Resolution:** 2160p, 1440p, 1080p, 720p, 576p, 480p
+- **Minimum IMDb rating**, read from the ★ rating on each release (unrated releases can be hidden or kept)
+- **Min / max size** in GB, with sizes in MB understood too
+- **Release group**, with a count beside each group that updates with your other filters
+- **Sort:** site order, name A–Z, name Z–A, highest rated, most downloaded, newest year, largest first, smallest first
+- A **live count** in the header ("12 of 240") and a friendly **empty state** with a one-click **Clear filters**
 
----
+### 🔖 Filter Presets
+Open **Presets** at the end of the filter row, give your current filters a name and press **Save**. Each preset shows a short summary (for example `HDR · 2160p · ★ 7+`). Click one to apply it, or delete it with **Undo** if you change your mind. Presets are shared between all HDEncode domains.
 
-### 🏋️‍♂️ Advanced Search Redundancy
+### 🧰 Release Tools
+Every release gets a small row of buttons:
+- **IMDb** opens the release's IMDb page (or an IMDb search if it has none).
+- **Trailer** searches YouTube for the trailer.
+- **Links** shows the release's download links, grouped by host in HDEncode's host colours, with **Copy all**.
+- **NFO** shows the release's media info, with **Copy** and **Open release**.
 
-The search system is designed to be more forgiving than plain text matching.
+HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel and in **Copy links** from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock on release page** button. Open panels update by themselves when you unlock a release in another tab.
 
-### It Can Handle:
+### 📥 Download Links
+On a release page, the real download links in the post become accent pills, ringed in their host's colour, with a download symbol on the left.
+- **Click the symbol** to copy the download link to your clipboard. It turns into a green check and a notification confirms the copy. Keyboard users can press <kbd>Enter</kbd> on it.
+- **Click the name** to open the link as normal.
+- Only real download links inside the release post are highlighted. Provider names in plain text or sentences, titles, tags, comments, sidebars and site links are ignored, and so are labels with extra words like `Rapidgator Search`. Labels such as `NiTROFLARE Backup`, `Mirror` or `UPLOADY Part 2` still count.
+- Change the provider list in **Settings → Highlighting**.
 
-- Dots instead of spaces
-- Dashes instead of spaces
-- Mixed separators
-- Compacted words
-- Accent differences
-- Case differences
-- Inconsistent release formatting across pages
+### 📋 Copy Links
+**Copy links** copies the remembered download links of every visible release, grouped under each release's name. If some visible releases are still locked, the notification says how many and offers **Copy their pages** so you can unlock them.
 
-That means searches often still match even when a release title is formatted differently than what you typed.
+### 🧭 Go To Menu
+A quick-jump menu in the top right takes you to **Home**, **Movies**, **TV Shows**, **TV Packs**, **4K UHD** or **Top Downloads**, with the page you're on marked *You're here*. The entries are real links, so middle-click opens them in a new tab.
 
-Examples it is better at handling:
+### 📌 Sticky Bar
+As you scroll, the bar stays pinned to the top of the screen and trims itself down to the filters and search box. Turn it off in **Settings → Behaviour**.
 
-- `Movie.Name.2025`
-- `Movie-Name-2025`
-- `Movie Name 2025`
+### 🪄 Minimise to a Floating Logo
+The ⌃ button (or clicking the bar's logo) hides the bar and leaves a small floating square in the top right: the logo with a little expand arrow. **Drag it anywhere** on the screen (arrow keys work too) and it remembers the spot. The site's own pagination comes back while minimised, and a dot on the logo shows when filters are hiding releases. Click the logo to bring the bar back.
 
----
+### 🔔 Notifications
+Toasts at the top of the page keep you posted:
+- **Search complete**: pages scanned, releases found and matches (with **Try again** if any pages failed)
+- **Search stopped**: how far it got, with **Search again**
+- **Search failed**: with **Try again**
+- **Filters cleared**: with **Undo**
+- **Link copied**: which host's link went to your clipboard
+- **Tip hidden**: with a shortcut to **Settings** and **Undo**
 
-### ⚡ Result Filters
+### ⚙️ Settings
+Open settings with the ⚙️ cog in the top right, from your userscript manager's menu (Tampermonkey / Violentmonkey), or with <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd>. Changes apply instantly and save automatically. The installed version is shown as a pill in the main bar and in the settings header.
 
-| Control | Description |
-|---|---|
-| Dolby Vision | Show only Dolby Vision releases |
-| HDR | Show only HDR releases |
-| All Resolutions | Filter by 2160p, 1080p or 720p |
-| Minimum Rating | Hide releases below this IMDb rating |
-| Min GB / Max GB | Filter by file size |
-| Release Group | Filter by release group |
+| Section | Options |
+| --- | --- |
+| **Appearance** | Theme (Auto / Dark / Light) · Accent colour (8 presets or custom) · Animations · Glow effects · Compact layout |
+| **Behaviour** | Remember filters (and choose which ones) · Sticky bar · Release tools · Open releases in a new tab · Show the tip banner · Hide unrated releases · Hide releases with no size |
+| **Page scanning** | Pages to scan (0 = every page) · Safety cap (default 100) · Parallel requests (1–6) |
+| **Highlighting** | Highlight download links on / off · Edit the list of providers · Remember unlocked links · Clear saved links |
+| **Reset** | Restore all defaults |
 
-### 🔎 Search Control
+Settings are shared between all HDEncode domains and stay in step across open tabs. Your system's reduced-motion setting is respected.
 
-| Control | Description |
-|---|---|
-| Search All Pages Automatically | Pages are scanned in the background and results are displayed dynamically |
-| Stop Page Scanning | Stop background page scanning when you're happy with the results |
-| Clear | Clear filters and reset to default, including default results
+### ❤️ Support Panel
+The heart next to the cog opens the support panel, with Buy Me a Coffee, Star on GitHub and Report an Issue buttons.
 
-### 🔗 Quick Link Access
+### 💡 Tip Banner
+A short tip explains the recommended workflow. Close it with the × and a notice tells you it can be turned back on in **Settings → Behaviour** (with an **Undo** button).
 
-- Inline `🔗 Links` button on each release
-- View host links without opening the release page
-- Copy links to clipboard directly
+### ⌨️ Keyboard Shortcuts
+| Key | Action |
+| --- | --- |
+| <kbd>/</kbd> | Jump to the search box |
+| <kbd>Enter</kbd> | Scan the pages of the listing |
+| <kbd>Esc</kbd> | Clear the search box, or close a panel / menu |
+| <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | Open or close settings |
+| Arrow keys | Move the floating logo (hold <kbd>Shift</kbd> for bigger steps) |
 
-### 🔤 Smart Text Matching
-
-- Case-insensitive matching
-- Accent normalization
-- Better handling for dots, dashes, spaces, and other separators
-- More forgiving matching for inconsistent release naming
-
-### 📕 Custom Pagination
-- Native pagination is hidden
-- A cleaner custom pagination that dynamically shows filtered results, with live changes depending on your filters.
-- Modern intuitive page number buttons
-
----
-
-### 💪 Stability
-
-#### Stability included:
-
-- Abort protection for active loading
-- Delayed clear-after-stop handling
-- Safer observer timing
-- Fewer UI collisions during large result updates
-
----
-
-## ✅ Easy Installation
-
-### One-click install
-
-If you already have a userscript manager installed, click below:
-
-**[Install HD-Encode Search+](https://github.com/xXSalamanderXx/HDEncode-Search-Plus/raw/refs/heads/main/HDEncode-Search-Plus.user.js)**
-
-Most userscript managers will detect the raw `.user.js` file automatically and open an install prompt.
+### 🚀 Performance
+- Each release is read once and cached, so filtering and sorting never make the browser re-lay-out the page.
+- Search, filters and saving are debounced, and the list is only reordered when the sort actually changes it.
+- Cover images on scanned pages load lazily, so dozens of pages don't download every image at once.
+- Saved links make **Links** and **Copy links** instant, with no extra requests.
 
 ---
 
-### Supported Userscript Managers
-
-This script should work with most userscript extensions, including:
-
-- **Tampermonkey**
-- **Violentmonkey**
-- **Greasemonkey**
-- **FireMonkey**
-- Other Greasemonkey-compatible managers
-
-### Tampermonkey Install
-1. Install the Tampermonkey extension.
-2. Open the install link above.
-3. Tampermonkey should detect the script automatically.
-4. Click **Install**.
-5. Open HDEncode and refresh the page if needed.
-
-### Violentmonkey Install
-1. Install the Violentmonkey extension.
-2. Open the install link above.
-3. Violentmonkey should detect the script automatically.
-4. Confirm installation.
-5. Refresh HDEncode if needed.
-
-### Greasemonkey / Other Managers
-1. Install your preferred userscript manager.
-2. Open the raw install link above.
-3. If the manager detects `.user.js` automatically, approve the install.
-4. If it does not, create a new script manually and paste in the script contents.
-5. Save and refresh HDEncode.
-
----
-
-## Supported Sites
+## Supported Domains 🌍
 
 Works on:
 
-- `hdencode.org`
-- `www.hdencode.org`
-- `hdencode.com`
-- `www.hdencode.com`
-- `hdencode.ro`
-- `www.hdencode.ro`
+- `hdencode.org` / `www.hdencode.org`
+- `hdencode.com` / `www.hdencode.com`
+- `hdencode.ro` / `www.hdencode.ro`
 
-Supports homepage listings, tag pages, quality pages, search pages, and similar listing views.
+Supports the home page, tag pages (Movies, TV Shows, TV Packs), quality pages (4K UHD), search results and release pages.
 
----
+## Browser Support 🧭
 
-## Direct Page Targets
-
-The category selector loads these site pages directly:
-
-- **Movies** → `https://hdencode.org/tag/movies/`
-- **TV Shows** → `https://hdencode.org/tag/tv-shows/`
-- **TV Packs** → `https://hdencode.org/tag/tv-packs/`
-- **Top Downloads** → `https://hdencode.org/top-downloads/`
-- **4K UHD** → `https://hdencode.org/quality/2160p/`
+Works in current versions of Chrome, Edge, Brave, Opera, Firefox (121+) and LibreWolf with **Tampermonkey** or **Violentmonkey**.
 
 ---
 
-## Persistence
+## Fast Install ⚡
 
-Most filters are saved locally in your browser and restored automatically later.
+1. Install a userscript extension first:
+   - [Tampermonkey](https://www.tampermonkey.net/)
+   - [Violentmonkey](https://violentmonkey.github.io/get-it/)
 
-Saved locally:
-- Dolby Vision
-- HDR
-- Resolution
-- Rating
-- Size limits
-- Release group
-- Search text
+2. After the extension is installed, click the userscript link:
+   - [Install HD-Encode Search+](https://github.com/xXSalamanderXx/HDEncode-Search-Plus/raw/refs/heads/main/HDEncode-Search-Plus.user.js)
 
-Not treated as a saved local filter:
-- Category page selector, because it works as page navigation
+3. Your extension should open an install prompt automatically.
 
-Nothing is uploaded or shared.
+4. Confirm the install, then open any supported HDEncode domain and start using it.
+
+### Permissions
+| Permission | Why |
+| --- | --- |
+| `GM_getValue` / `GM_setValue` | Save your settings, filters, presets and unlocked links (shared between all HDEncode domains) |
+| `GM_registerMenuCommand` | Adds **Settings** and **Support** to your userscript manager's menu |
+| `GM_addValueChangeListener` | Keeps settings, presets and links in step across open tabs |
+
+Everything is stored locally by your userscript manager. Nothing is uploaded or shared.
+
+Upgrading from v1? Your saved filters, remembered-filter choices and presets carry over automatically.
+
+## Usage 📌
+
+1. Search on the main site first, or open a section with **Go to**.
+2. Type in the search box to filter the loaded releases instantly.
+3. Narrow down with DV / HDR, resolution, rating, size or group, and pick a sort order. Save combinations you use often as a **preset**.
+4. Press **Search** (or <kbd>Enter</kbd>) to scan the pages of the listing. Press **Stop** to end early.
+5. Use **IMDb**, **Trailer**, **Links** and **NFO** on any release, or **Copy links** for everything visible.
+6. Press **Clear** to reset all filters.
+7. Click ⚙️ for settings, ❤️ to support development, or ⌃ to minimise the bar to a floating logo you can drag anywhere.
 
 ---
+
 <p align="center">
   <b>⭐ Star the repo • ☕ Support development • 🚀 Explore more projects</b>
 </p>
@@ -245,21 +224,20 @@ This project was originally based on the idea and codebase from:
 
 [mikeymuis/hdencode-filter-suite](https://github.com/mikeymuis/hdencode-filter-suite)
 
-This fork has since been heavily reworked and expanded with substantial UI, search, navigation, and stability changes.
+This fork has since been rewritten and expanded with substantial UI, search, navigation, performance and stability changes.
 
 ---
 
 ## Contributing
 
-Bug reports and suggestions are welcome through GitHub Issues.
+Bug reports and suggestions are welcome through [GitHub Issues](https://github.com/xXSalamanderXx/HDEncode-Search-Plus/issues).
 
 Helpful info to include:
-- browser
-- userscript manager
+- browser and userscript manager
+- the installed version (shown in the bar and in Settings)
 - page URL
 - what you clicked
-- whether Search, Stop, or Clear was active
-- whether the issue happened on homepage, tag page, or quality page
+- whether a Search was running
 
 ---
 
