@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.1
+// @version      2.1.2
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.1';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.2';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -286,6 +286,7 @@
         items: [],
         itemsDirty: true,
         pagerHTML: '',
+        lastPage: 0,         // the listing's real last page, once known
         baseUrl: '',
         run: null,           // active page scan: { controller, promise, loaded, total }
         seen: new Set(),
@@ -1046,8 +1047,10 @@
             const href = a.getAttribute('href') || '';
             const m = href.match(/\/page\/(\d+)\/?/i) || href.match(/[?&]paged=(\d+)/i);
             if (m) max = Math.max(max, parseInt(m[1], 10) || 1);
-            if (a.classList.contains('current')) current = parseInt(a.textContent, 10) || current;
         }
+        // The current page is usually a <span class="current">, not a link.
+        const cur = doc.querySelector('#paginador .current, .paginado .current, .respo_pag .current, #paginador [aria-current="page"]');
+        if (cur) current = parseInt(((cur.textContent || '').match(/\d[\d,]*/)?.[0] || '').replace(/,/g, ''), 10) || current;
         const next = !!doc.querySelector('.respo_pag .pag_b a[href], a.nextpostslink[href*="/page/"], a[rel="next"]');
         return { max, current, next };
     }
@@ -1056,43 +1059,131 @@
         return [...doc.querySelectorAll(PAGER_SEL)].map(el => el.outerHTML).join('');
     }
 
-    function renderPagination() {
-        const host = $('f-custom-pagination');
-        if (!host) return;
-        host.replaceChildren();
-        if (!state.pagerHTML) return;
+    // The listing's real last page, once known: from a pager that shows it, a scan that reached the end,
+    // or a lookup from the Last button. Kept for the browser session (new releases add pages over time).
+    const LAST_TTL = 30 * 60 * 1000;
+    const lastKey = () => `fsp-last:${state.baseUrl || baseListingUrl()}`;
+    function knownLastPage() {
+        if (state.lastPage) return state.lastPage;
+        try {
+            const v = JSON.parse(sessionStorage.getItem(lastKey()) || 'null');
+            if (v && Date.now() - v.at < LAST_TTL && v.page >= 1) return (state.lastPage = v.page);
+        } catch (_) { /* storage blocked */ }
+        return 0;
+    }
+    function rememberLastPage(n) {
+        state.lastPage = n;
+        try { sessionStorage.setItem(lastKey(), JSON.stringify({ page: n, at: Date.now() })); } catch (_) { /* storage blocked */ }
+    }
+
+    // HDEncode's pager never says how many pages there are: find the last one by probing
+    // (doubling past the last page known to exist, then halving the gap), a dozen or so requests.
+    async function findLastPage(signal) {
+        const pg = readPager(document);
+        const has = async n => {
+            const doc = await fetchDoc(pageUrl(n), signal, n);
+            return !!doc && extractItems(doc).length > 0;
+        };
+        let lo = Math.max(1, pg.current);
+        let hi = Math.max(lo + 1, pg.max);
+        const limit = 100000;
+        while (hi < limit && await has(hi)) { lo = hi; hi *= 2; }
+        if (hi >= limit) return lo;
+        while (hi - lo > 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            if (await has(mid)) lo = mid; else hi = mid;
+        }
+        return lo;
+    }
+
+    let lastLookup = null;
+    async function goToLastPage() {
+        if (lastLookup) return;
+        const btns = document.querySelectorAll('.fsp-pages [data-fsp-last]');
+        const setBusy = on => btns.forEach(b => { b.classList.toggle('fsp-busy', on); b.setAttribute('aria-busy', String(on)); });
+        lastLookup = new AbortController();
+        setBusy(true);
+        showToast('Finding the last page…', { tone: 'info', duration: 15000 });
+        try {
+            const n = await findLastPage(lastLookup.signal);
+            rememberLastPage(n);
+            location.href = pageUrl(n);
+        } catch (e) {
+            if (e?.name !== 'AbortError') {
+                console.error(`${SCRIPT_NAME}: finding the last page failed`, e);
+                showToast("Couldn't find the last page. Check your connection and try again.", { tone: 'error' });
+            }
+        } finally {
+            lastLookup = null;
+            setBusy(false);
+        }
+    }
+
+    function buildPager() {
         const tpl = document.createElement('template');
         tpl.innerHTML = state.pagerHTML;
         const src = tpl.content;
+        const pg = readPager(src);
+        // A pager whose window ends before current + 20 shows the real last page.
+        if (pg.max < pg.current + PAGER_WINDOW && (pg.max > 1 || !pg.next) && !knownLastPage()) state.lastPage = pg.max;
+        let last = knownLastPage();
+        // A remembered end that the pager has since moved past (new releases add pages) no longer holds.
+        if (last && (pg.max > last || pg.current > last || (pg.current === last && pg.next))) { last = 0; state.lastPage = 0; }
         const wrap = document.createElement('nav');
         wrap.className = 'fsp-pages';
         wrap.setAttribute('aria-label', 'Pages');
-        const add = (href, label, { title = '', current = false } = {}) => {
+        const add = (href, label, { title = '', current = false, cls = '' } = {}) => {
             const el = document.createElement(href ? 'a' : 'span');
             if (href) el.href = href;
             el.textContent = label;
             if (title) { el.title = title; el.setAttribute('aria-label', title); }
             if (current) { el.className = 'fsp-current'; el.setAttribute('aria-current', 'page'); }
-            else if (!href) el.className = 'fsp-gap';
+            else if (!href) el.className = cls || 'fsp-gap';
+            if (cls && href) el.className = cls;
             wrap.append(el);
+            return el;
         };
+        const onFirst = pg.current <= 1;
+        add(onFirst ? '' : pageUrl(1), 'First', { title: 'First page', cls: onFirst ? 'fsp-edge fsp-off' : 'fsp-edge' });
         const prev = src.querySelector('.respo_pag .pag_a a[href]');
         if (prev) add(prev.getAttribute('href'), '←', { title: 'Previous page' });
+        const shown = new Set();
         for (const node of src.querySelectorAll('#paginador a, #paginador span, .paginado a, .paginado span')) {
             if (node.querySelector('a, span')) continue; // containers, not page buttons
             const raw = (node.textContent || '').trim();
             if (!raw) continue;
             const href = node.getAttribute('href');
             const isCurrent = /\bcurrent\b|\bactive\b/i.test(node.className) || node.getAttribute('aria-current') === 'page';
-            const n = (href || '').match(/\/page\/(\d+)/)?.[1];
-            if (/^first$/i.test(raw)) add(href, '«', { title: 'First page' });
-            else if (/^last$/i.test(raw)) add(href, '»', { title: n ? `Jump to page ${n}` : 'Further pages' });
-            else if (/^\d[\d,]*$/.test(raw) || isCurrent) add(isCurrent ? '' : href, raw, { current: isCurrent });
-            else if (/^…$|^\.\.\.$/.test(raw)) add('', '…');
+            const n = parseInt((href || '').match(/\/page\/(\d+)/)?.[1] || '', 10);
+            if (/^first$/i.test(raw)) continue; // the permanent First button covers it
+            if (/^last$/i.test(raw)) {
+                // The site's "Last" is only the current page + 20: show it as a page number, unless it is the real end.
+                if (n && n !== last && !shown.has(n)) { add('', '…'); add(href, n.toLocaleString(), { title: `Page ${n}` }); }
+            } else if (/^\d[\d,]*$/.test(raw) || isCurrent) {
+                shown.add(parseInt(raw.replace(/,/g, ''), 10));
+                add(isCurrent ? '' : href, raw, { current: isCurrent });
+            } else if (/^…$|^\.\.\.$/.test(raw)) add('', '…');
         }
         const next = src.querySelector('.respo_pag .pag_b a[href]');
         if (next) add(next.getAttribute('href'), '→', { title: 'Next page' });
-        if (wrap.children.length) host.append(wrap);
+        const onLast = last ? pg.current >= last : !pg.next && pg.max <= pg.current;
+        if (onLast) add('', 'Last', { title: 'Last page', cls: 'fsp-edge fsp-off' });
+        else {
+            const el = add(last ? pageUrl(last) : '#', 'Last', { title: last ? `Last page (${last.toLocaleString()})` : 'Last page', cls: 'fsp-edge' });
+            if (!last) {
+                el.dataset.fspLast = '';
+                el.addEventListener('click', e => { e.preventDefault(); goToLastPage(); });
+            }
+        }
+        return wrap;
+    }
+
+    function renderPagination() {
+        const hosts = [$('f-custom-pagination'), $('fsp-bottom-pagination')].filter(Boolean);
+        for (const host of hosts) {
+            host.replaceChildren();
+            if (state.pagerHTML) host.append(buildPager());
+        }
     }
 
     // ---------- page scanning ----------
@@ -1243,7 +1334,8 @@
                 const known = pg.max < pg.current + PAGER_WINDOW && (pg.max > 1 || !pg.next);
                 let endPage = known ? pg.max : settings.scanCap;
                 run.capped = !known;
-                if (settings.maxPages > 0 && settings.maxPages < endPage) { endPage = settings.maxPages; run.capped = false; }
+                run.endFound = known;
+                if (settings.maxPages > 0 && settings.maxPages < endPage) { endPage = settings.maxPages; run.capped = false; run.endFound = false; }
                 run.total = endPage;
 
                 replaceItems(firstItems);
@@ -1263,7 +1355,7 @@
                         const nodes = done.get(nextToAppend);
                         done.delete(nextToAppend);
                         // An empty or missing page, or one with nothing new (a redirect to page 1), is the end.
-                        if (!nodes || !nodes.length || !appendItems(nodes)) { endPage = nextToAppend - 1; run.capped = false; break; }
+                        if (!nodes || !nodes.length || !appendItems(nodes)) { endPage = nextToAppend - 1; run.capped = false; run.endFound = true; break; }
                         nextToAppend++;
                         run.loaded++;
                         changed = true;
@@ -1286,13 +1378,14 @@
                         }
                         // Nothing exists past a missing or empty page: stop handing out later pages now
                         // rather than when the in-order flush reaches it.
-                        if (!nodes.length && p <= endPage) { endPage = p - 1; run.capped = false; }
+                        if (!nodes.length && p <= endPage) { endPage = p - 1; run.capped = false; run.endFound = true; }
                         done.set(p, nodes);
                         flush();
                     }
                 };
                 const workers = Math.max(0, Math.min(settings.concurrency, endPage - 1));
                 await Promise.all(Array.from({ length: workers }, worker));
+                if (!signal.aborted && run.endFound && !run.failed) { rememberLastPage(run.loaded); renderPagination(); }
                 if (signal.aborted) outcome = 'stopped';
                 else if (run.capped && run.loaded >= run.total) outcome = 'capped';
             } catch (e) {
@@ -1921,15 +2014,23 @@ html.fsp-anim #${BAR_ID} #f-progress-bar {
 
 /* pagination */
 #${BAR_ID} #f-custom-pagination:not(:empty) { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--fsp-edge); }
-#${BAR_ID} .fsp-pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-#${BAR_ID} .fsp-pages a, #${BAR_ID} .fsp-pages span {
+#${BAR_ID} .fsp-pages, .fsp-bottom-pages .fsp-pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#${BAR_ID} .fsp-pages a, #${BAR_ID} .fsp-pages span, .fsp-bottom-pages .fsp-pages a, .fsp-bottom-pages .fsp-pages span {
     display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 32px; padding: 0 10px;
     border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
 }
-#${BAR_ID} .fsp-pages a { color: var(--fsp-text); background: var(--fsp-field); border: 1px solid var(--fsp-edge); transition: all .15s; }
-#${BAR_ID} .fsp-pages a:hover { border-color: var(--fsp-a-edge); color: var(--fsp-a-text); transform: translateY(-1px); }
-#${BAR_ID} .fsp-pages .fsp-current { color: #fff; background: linear-gradient(180deg, var(--fsp-a-hi), var(--fsp-a)); border: 1px solid transparent; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
-#${BAR_ID} .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
+#${BAR_ID} .fsp-pages a, .fsp-bottom-pages .fsp-pages a { color: var(--fsp-text); background: var(--fsp-field); border: 1px solid var(--fsp-edge); transition: all .15s; }
+#${BAR_ID} .fsp-pages a:hover, .fsp-bottom-pages .fsp-pages a:hover { border-color: var(--fsp-a-edge); color: var(--fsp-a-text); transform: translateY(-1px); }
+#${BAR_ID} .fsp-pages .fsp-current, .fsp-bottom-pages .fsp-pages .fsp-current { color: #fff; background: linear-gradient(180deg, var(--fsp-a-hi), var(--fsp-a)); border: 1px solid transparent; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+#${BAR_ID} .fsp-pages .fsp-gap, .fsp-bottom-pages .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
+#${BAR_ID} .fsp-pages .fsp-off, .fsp-bottom-pages .fsp-pages .fsp-off { color: var(--fsp-muted); border: 1px solid var(--fsp-edge); opacity: .5; cursor: default; }
+#${BAR_ID} .fsp-pages .fsp-busy, .fsp-bottom-pages .fsp-pages .fsp-busy { cursor: progress; opacity: .7; pointer-events: none; }
+.fsp-bottom-pages:not(:empty) {
+    margin: 16px 0 24px; padding: 14px 16px; border-radius: 16px; background: var(--fsp-bg); border: 1px solid var(--fsp-edge);
+    box-shadow: var(--fsp-shadow); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.fsp-bottom-pages .fsp-pages { justify-content: center; }
+html.fsp-bar-collapsed .fsp-bottom-pages { display: none !important; }
 
 /* compact */
 html.fsp-compact #${BAR_ID} { padding: 10px 12px 12px; border-radius: 14px; }
@@ -2679,6 +2780,11 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         state.root.before(bar);
         // In the posts column, right under the bar, so it lines up with the releases.
         bar.after(buildEmptyState());
+        // The same pager again under the releases, so the next page is there at the end of the scroll.
+        const bottom = document.createElement('div');
+        bottom.id = 'fsp-bottom-pagination';
+        bottom.className = 'fsp-ui fsp-bottom-pages';
+        state.root.after(bottom);
         watchSticky(bar);
         buildFab();
         $('fsp-empty-clear').addEventListener('click', () => clearFilters());

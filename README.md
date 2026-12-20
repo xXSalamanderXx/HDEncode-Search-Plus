@@ -36,7 +36,7 @@ Built for people who want to find releases faster without fighting the default l
 - **Search button / Enter:** scans the pages of the current listing. Pages load in parallel (3 at a time by default, adjustable from 1 to 6) and are added in page order. Duplicates are skipped, and the scan stops by itself at the last page.
 - **Safety cap:** HDEncode's home, tag and quality pages don't say how many pages they have (the home page alone goes back more than 10,000), so a scan of those stops after 100 pages. Change it in **Settings → Page scanning**.
 - **Progress bar and status** show how many pages and releases have been scanned. **Stop** ends a scan at any time.
-- **Custom pagination:** the site's page numbers are replaced with cleaner buttons that match the bar.
+- **Custom pagination:** the site's page numbers are replaced with cleaner buttons that match the bar, shown again under the releases so the next page is right there at the end of the scroll. Permanent **First** and **Last** buttons jump to either end of the listing (HDEncode never says how many pages there are, so the first click on Last finds it with a quick lookup).
 
 ### 🔤 Smart Search
 Click **Search tips** under the search box for a quick reminder of everything below.
