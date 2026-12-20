@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.0.0
+// @version      2.0.1
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -31,8 +31,8 @@
      first empty, duplicate, missing or redirected page (or at the safety cap: HDEncode's
      pager never says how many pages a listing really has).
    - Download links sit behind the site's own check on each release page. Once you pass it,
-     the links become pills with a copy button and are remembered, so the Links panel and
-     "Copy links" on the listings can use them. Nothing tries to get past the check.
+     the links become pills with a copy button and are remembered, so the Links panel on the
+     listings can show them. Nothing tries to get past the check.
    - Settings, filters, presets and saved links live in userscript storage, so they are shared
      by every HDEncode domain and stay in step across open tabs. Open settings with the cog,
      the userscript manager's menu, or Alt + Shift + H. */
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.1';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -1486,7 +1486,7 @@
             panel.innerHTML = `
                 <div class="fsp-cp-locked">
                     <span class="fsp-cp-lockicon">${ICON.lock}</span>
-                    <div><b>Links are behind the site's check</b><span>Open the release, press the button to show its links, and they'll be remembered here and in Copy links.</span>${hosts}</div>
+                    <div><b>Links are behind the site's check</b><span>Open the release, press the button to show its links, and they'll be remembered here.</span>${hosts}</div>
                     <a class="fsp-mini fsp-mini-accent" href="${escapeHTML(m.url)}#unlocked" target="_blank" rel="noopener">${ICON.external}<span>Unlock on release page</span></a>
                 </div>`;
             state.observer?.takeRecords();
@@ -1529,41 +1529,6 @@
         }).catch(() => {
             if (!panel.isConnected) return;
             panel.innerHTML = `<div class="fsp-cp-error">${ICON.warn}<span>Could not load the release page.</span><button type="button" class="fsp-mini" data-retry="nfo">Try again</button></div>`;
-        });
-    }
-
-    // "Copy links": the saved links of every visible release, in one go (no background fetching,
-    // so the copy stays inside your click and the browser allows it).
-    async function copyVisibleLinks() {
-        const visible = getItems().filter(i => !i.classList.contains('fsp-hidden'));
-        if (!visible.length) return showToast('No visible releases to copy links from.', { tone: 'warn' });
-        const lines = [];
-        const locked = [];
-        let linkCount = 0;
-        let releaseCount = 0;
-        for (const item of visible) {
-            const m = getMeta(item);
-            const saved = savedLinksFor(m.linkKey);
-            if (!saved) { if (m.url) locked.push(m.url); continue; }
-            lines.push(`--- ${m.title || m.clean} ---`, ...saved.links.map(([, u]) => u), '');
-            linkCount += saved.links.length;
-            releaseCount++;
-        }
-        const copyPages = ['Copy their pages', async () => {
-            const ok = await copyText(`${locked.join('\n')}\n`);
-            showToast(ok ? `Copied ${plural(locked.length, 'release page')}.` : 'Could not copy. Your browser blocked clipboard access.', { tone: ok ? 'success' : 'error' });
-        }];
-        if (!releaseCount) {
-            showToast(`None of the ${plural(visible.length, 'visible release')} have saved links yet. Unlock a release's links on its page and they're remembered here.`, {
-                tone: 'warn', duration: 8000, actions: locked.length ? [copyPages] : [],
-            });
-            return;
-        }
-        const ok = await copyText(`${lines.join('\n').trim()}\n`);
-        if (!ok) return showToast('Could not copy the links. Your browser blocked clipboard access.', { tone: 'error' });
-        const lockedText = locked.length ? ` ${plural(locked.length, 'release')} still locked.` : '';
-        showToast(`Copied ${plural(linkCount, 'link')} from ${plural(releaseCount, 'release')}.${lockedText}`, {
-            tone: locked.length ? 'warn' : 'success', duration: locked.length ? 8000 : 4000, actions: locked.length ? [copyPages] : [],
         });
     }
 
@@ -1981,7 +1946,9 @@ html.fsp-anim .fsp-empty { animation: fsp-rise .25s ease-out both; }
 .fsp-empty button:hover { background: color-mix(in srgb, var(--fsp-a) 22%, transparent); }
 
 /* sticky bar (v1's sticky UI): it shrinks to the essentials while stuck */
-html.fsp-sticky #${BAR_ID} { position: sticky; top: 10px; }
+/* overflow-anchor: the bar's own contents move when it trims itself, so they must never be the
+   element the browser keeps steady while scrolling (that pulled the page back to the top). */
+html.fsp-sticky #${BAR_ID} { position: sticky; top: 10px; overflow-anchor: none; }
 @media (max-width: 768px) { html.fsp-sticky #${BAR_ID} { top: 62px; } }
 #${BAR_ID}.fsp-stuck { box-shadow: 0 16px 44px rgba(0,0,0,.45); }
 html.fsp-glow #${BAR_ID}.fsp-stuck { box-shadow: 0 16px 44px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--fsp-a) 14%, transparent) inset, 0 0 30px color-mix(in srgb, var(--fsp-a) 18%, transparent); }
@@ -2178,7 +2145,6 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
         <div class="fsp-actions">
             <button type="button" id="f-stop-loading" class="fsp-btn fsp-btn-warn" hidden>Stop</button>
             <button type="button" id="f-loadall" class="fsp-btn fsp-btn-primary" title="Scan every page of this listing (Enter)">${ICON.search}<span>Search</span></button>
-            <button type="button" id="f-copy-visible" class="fsp-btn" title="Copy the saved download links of every visible release">${ICON.copy}<span>Copy links</span></button>
             <button type="button" id="f-clear" class="fsp-btn fsp-btn-danger" title="Reset every filter">Clear</button>
         </div>
     </div>
@@ -2189,7 +2155,7 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
             <div><b>Search</b> or <kbd>Enter</kbd> scans every page of this listing.</div>
             <div><code>-cam</code> hides releases containing a word.</div>
             <div><code>"web-dl"</code> must appear exactly as written.</div>
-            <div><b>Links</b> on a release show its download links once you've unlocked them on the release page; <b>Copy links</b> copies them for every visible release.</div>
+            <div><b>Links</b> on a release show its download links once you've unlocked them on the release page.</div>
             <div><kbd>/</kbd> jumps to the search box from anywhere, <kbd>Esc</kbd> clears it.</div>
         </div>
     </details>
@@ -2232,7 +2198,6 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
         bar.querySelector('#f-loadall').addEventListener('click', () => startScan());
         bar.querySelector('#f-stop-loading').addEventListener('click', () => stopScan());
         bar.querySelector('#f-clear').addEventListener('click', () => clearFilters());
-        bar.querySelector('#f-copy-visible').addEventListener('click', () => copyVisibleLinks());
         bar.querySelector('#fsp-settings-btn').addEventListener('click', e => openPanel('settings', e.currentTarget));
         bar.querySelector('#fsp-support-btn').addEventListener('click', e => openPanel('support', e.currentTarget));
         bar.querySelector('#fsp-collapse').addEventListener('click', collapseBar);
@@ -2496,10 +2461,32 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
         let top = 0;
         let queued = false;
         const measure = () => { top = parseFloat(getComputedStyle(bar).top) || 0; };
+        // Stuck, the bar hides its tip, labels and pager and gets shorter. Give the lost height back as
+        // bottom margin so nothing below it moves: otherwise the browser's scroll anchoring shifts the
+        // page up by that much, which unsticks the bar, which grows back... and the page judders.
+        const setStuck = stuck => {
+            if (!stuck) {
+                bar.classList.remove('fsp-stuck');
+                bar.style.removeProperty('margin-bottom');
+                return;
+            }
+            const full = bar.offsetHeight;
+            const margin = parseFloat(getComputedStyle(bar).marginBottom) || 0;
+            // Measuring the trimmed bar lays the page out once before the margin is back: keep the
+            // browser from anchoring the scroll on that in-between layout.
+            const html = document.documentElement.style;
+            const prev = html.getPropertyValue('overflow-anchor');
+            html.setProperty('overflow-anchor', 'none');
+            bar.classList.add('fsp-stuck');
+            const lost = full - bar.offsetHeight;
+            if (lost > 0) bar.style.setProperty('margin-bottom', `${margin + lost}px`, 'important');
+            void bar.offsetHeight;
+            if (prev) html.setProperty('overflow-anchor', prev); else html.removeProperty('overflow-anchor');
+        };
         const check = () => {
             queued = false;
             const stuck = settings.sticky && !settings.collapsed && sentinel.getBoundingClientRect().top < top - 1;
-            if (stuck !== bar.classList.contains('fsp-stuck')) bar.classList.toggle('fsp-stuck', stuck);
+            if (stuck !== bar.classList.contains('fsp-stuck')) setStuck(stuck);
         };
         state.checkSticky = () => { measure(); check(); };
         addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
@@ -2779,7 +2766,7 @@ kbd {
             <input type="text" class="field" data-keywords value="${escapeHTML(settings.keywords)}" placeholder="${escapeHTML(DEFAULTS.keywords)}" aria-label="Download providers to highlight, separated by commas" spellcheck="false">
             <div class="pills" id="kw-preview"></div>
         </div>
-        ${sw('saveLinks', 'Remember unlocked links', 'After you unlock a release\'s links on its page, show them in its Links panel and in Copy links')}
+        ${sw('saveLinks', 'Remember unlocked links', 'After you unlock a release\'s links on its page, show them in its Links panel')}
         <div class="opt"><span><b>Saved links</b><small id="links-count">${saved ? `${plural(saved, 'release')} (keeps the latest ${LINKS_CAP})` : 'None yet'}</small></span>
             <button type="button" class="ghost small danger" data-action="clear-links"${saved ? '' : ' disabled'}>${ICON.trash}Clear</button></div>
     </div>

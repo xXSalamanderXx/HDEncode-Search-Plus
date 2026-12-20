@@ -21,7 +21,6 @@ Built for people who want to find releases faster without fighting the default l
 - 🔖 **Filter presets**: save your favourite filter combinations and apply them in one click
 - 🧰 **Release tools** on every release: **IMDb**, **Trailer**, **Links** and **NFO**, without leaving the listing
 - 📥 **Download link pills** in HDEncode's host colours (Rapidgator, Nitroflare, Uploady, Mega, 1Fichier, Uploadgig, Katfile, FileFox, DDL…) with a **one-click copy-link** button
-- 📋 **Copy links**: copy the download links of every visible release at once
 - 🎨 **Light / dark / auto themes** with 8 accent colours (HDEncode red by default), or any colour you pick
 - 📌 **Sticky bar** that stays on screen while you scroll, and **minimises to a floating, draggable logo**
 - 🔔 **Notifications** when a search finishes, stops or fails, with handy actions like **Undo** and **Try again**
@@ -68,7 +67,7 @@ Every release gets a small row of buttons:
 - **Links** shows the release's download links, grouped by host in HDEncode's host colours, with **Copy all**.
 - **NFO** shows the release's media info, with **Copy** and **Open release**.
 
-HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel and in **Copy links** from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock on release page** button. Open panels update by themselves when you unlock a release in another tab.
+HDEncode protects download links with a check on each release page. HD-Encode Search+ does **not** bypass it. Instead, once you unlock a release's links on its page, they are **remembered** and appear in its **Links** panel from then on (a green dot marks those releases). Locked releases show which hosts they offer and an **Unlock on release page** button. Open panels update by themselves when you unlock a release in another tab.
 
 ### 📥 Download Links
 On a release page, the real download links in the post become accent pills, ringed in their host's colour, with a download symbol on the left.
@@ -76,9 +75,6 @@ On a release page, the real download links in the post become accent pills, ring
 - **Click the name** to open the link as normal.
 - Only real download links inside the release post are highlighted. Provider names in plain text or sentences, titles, tags, comments, sidebars and site links are ignored, and so are labels with extra words like `Rapidgator Search`. Labels such as `NiTROFLARE Backup`, `Mirror` or `UPLOADY Part 2` still count.
 - Change the provider list in **Settings → Highlighting**.
-
-### 📋 Copy Links
-**Copy links** copies the remembered download links of every visible release, grouped under each release's name. If some visible releases are still locked, the notification says how many and offers **Copy their pages** so you can unlock them.
 
 ### 🧭 Go To Menu
 A quick-jump menu in the top right takes you to **Home**, **Movies**, **TV Shows**, **TV Packs**, **4K UHD** or **Top Downloads**, with the page you're on marked *You're here*. The entries are real links, so middle-click opens them in a new tab.
@@ -130,7 +126,7 @@ A short tip explains the recommended workflow. Close it with the × and a notice
 - Each release is read once and cached, so filtering and sorting never make the browser re-lay-out the page.
 - Search, filters and saving are debounced, and the list is only reordered when the sort actually changes it.
 - Cover images on scanned pages load lazily, so dozens of pages don't download every image at once.
-- Saved links make **Links** and **Copy links** instant, with no extra requests.
+- Saved links make the **Links** panel instant, with no extra requests.
 
 ---
 
@@ -180,7 +176,7 @@ Upgrading from v1? Your saved filters, remembered-filter choices and presets car
 2. Type in the search box to filter the loaded releases instantly.
 3. Narrow down with DV / HDR, resolution, rating, size or group, and pick a sort order. Save combinations you use often as a **preset**.
 4. Press **Search** (or <kbd>Enter</kbd>) to scan the pages of the listing. Press **Stop** to end early.
-5. Use **IMDb**, **Trailer**, **Links** and **NFO** on any release, or **Copy links** for everything visible.
+5. Use **IMDb**, **Trailer**, **Links** and **NFO** on any release.
 6. Press **Clear** to reset all filters.
 7. Click ⚙️ for settings, ❤️ to support development, or ⌃ to minimise the bar to a floating logo you can drag anywhere.
 
