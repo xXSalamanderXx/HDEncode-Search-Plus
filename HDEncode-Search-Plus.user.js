@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.3
+// @version      2.1.4
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.3';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.4';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -2732,7 +2732,13 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         $('fsp-logo')?.focus({ preventScroll: true });
     }
 
-    // Back to top: bottom right, shown once the end of the page is in reach.
+    // How far down the page is scrolled, 0 to 1 (like the browser's scroll bar). A page that can't scroll counts as 0.
+    function scrollFraction() {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        return max > 0 ? Math.min(1, scrollY / max) : 0;
+    }
+
+    // Back to top: bottom right, shown in the last 5% of the scroll.
     function buildToTop() {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2748,8 +2754,7 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         let queued = false;
         const update = () => {
             queued = false;
-            const toEnd = document.documentElement.scrollHeight - (scrollY + innerHeight);
-            const show = scrollY > innerHeight && toEnd < Math.max(innerHeight * 1.5, 900);
+            const show = scrollY > 0 && scrollFraction() >= 0.95;
             btn.classList.toggle('fsp-show', show);
             btn.tabIndex = show ? 0 : -1;
         };
@@ -2759,7 +2764,7 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         update();
     }
 
-    // While the sticky bar is pinned to the top it drops the tip, tips and pagination (until the end of the releases).
+    // While the sticky bar is pinned to the top it drops the tip, tips and pagination (until the last 5% of the scroll).
     function watchSticky(bar) {
         const sentinel = document.createElement('div');
         sentinel.className = 'fsp-sentinel fsp-ui';
@@ -2790,14 +2795,13 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
             void bar.offsetHeight;
             if (prev) html.setProperty('overflow-anchor', prev); else html.removeProperty('overflow-anchor');
         };
-        // At the end of the releases the bar grows back to full size, so its pager is there without scrolling up.
-        // Two thresholds, so the bar doesn't flicker at the edge.
+        // In the last 5% of the scroll the bar grows back to full size, so its pager is there without scrolling up.
+        // It shrinks again below 92%, so it doesn't flicker at the edge.
         let atEnd = false;
         const check = () => {
             queued = false;
-            const left = (state.root?.getBoundingClientRect().bottom ?? Infinity) - innerHeight;
-            const toDocEnd = document.documentElement.scrollHeight - (scrollY + innerHeight);
-            atEnd = atEnd ? (left < 400 || toDocEnd < 300) : (left < 150 || toDocEnd < 80);
+            const f = scrollFraction();
+            atEnd = f >= (atEnd ? 0.92 : 0.95);
             const stuck = settings.sticky && !settings.collapsed && !atEnd && sentinel.getBoundingClientRect().top < top - 1;
             if (stuck !== bar.classList.contains('fsp-stuck')) setStuck(stuck);
         };
