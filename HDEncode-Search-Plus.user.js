@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.5
+// @version      2.1.6
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.5';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.6';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -1175,7 +1175,7 @@
                 el.addEventListener('click', e => { e.preventDefault(); goToLastPage(); });
             }
         }
-        // Back to top, at the right end of the page buttons (shown at the end of the scroll).
+        // Back to top: always there, right after Last.
         const top = document.createElement('button');
         top.type = 'button';
         top.className = 'fsp-top-inline';
@@ -2033,20 +2033,19 @@ html.fsp-anim #${BAR_ID} #f-progress-bar {
 #${BAR_ID} .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
 #${BAR_ID} .fsp-pages .fsp-off { color: var(--fsp-muted); border: 1px solid var(--fsp-edge); opacity: .5; cursor: default; }
 #${BAR_ID} .fsp-pages .fsp-busy { cursor: progress; opacity: .7; pointer-events: none; }
-/* back to top, at the right end of the page buttons: shown at the end of the scroll */
-#${BAR_ID} .fsp-pages button.fsp-top-inline { display: none; }
-#${BAR_ID}.fsp-at-end .fsp-pages button.fsp-top-inline,
-#${BAR_ID}.fsp-at-end .fsp-pages button.fsp-top-inline:hover,
-#${BAR_ID}.fsp-at-end .fsp-pages button.fsp-top-inline:focus,
-#${BAR_ID}.fsp-at-end .fsp-pages button.fsp-top-inline:active {
-    display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; margin: 0 0 0 auto; border-radius: 9px; cursor: pointer;
-    font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fsp-a-text);
-    background: var(--fsp-a-soft); border: 1px solid var(--fsp-a-edge); box-shadow: none; text-shadow: none; transition: transform .15s;
+/* back to top: always in the pager, right after Last */
+#${BAR_ID} .fsp-pages button.fsp-top-inline,
+#${BAR_ID} .fsp-pages button.fsp-top-inline:hover,
+#${BAR_ID} .fsp-pages button.fsp-top-inline:focus,
+#${BAR_ID} .fsp-pages button.fsp-top-inline:active {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 34px; height: 32px; padding: 0 12px; margin: 0;
+    border-radius: 9px; cursor: pointer; font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap;
+    color: var(--fsp-a-text); background: var(--fsp-a-soft); border: 1px solid var(--fsp-a-edge); box-shadow: none; text-shadow: none; text-transform: none; letter-spacing: normal; transition: transform .15s;
 }
-#${BAR_ID}.fsp-at-end .fsp-pages button.fsp-top-inline:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--fsp-a) 22%, transparent); }
+#${BAR_ID} .fsp-pages button.fsp-top-inline:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--fsp-a) 22%, transparent); }
 #${BAR_ID} .fsp-pages button.fsp-top-inline:focus:not(:focus-visible) { outline: none; }
 #${BAR_ID} .fsp-pages button.fsp-top-inline:focus-visible { outline: 2px solid var(--fsp-a); outline-offset: 2px; }
-#${BAR_ID} .fsp-pages button.fsp-top-inline svg { width: 15px; height: 15px; }
+#${BAR_ID} .fsp-pages button.fsp-top-inline svg { width: 15px; height: 15px; flex: none; }
 /* back to top (bottom right, near the end of the page) */
 .fsp-totop {
     position: fixed; right: 20px; bottom: 20px; z-index: 2147483644; width: 46px; height: 46px; padding: 0; margin: 0;
@@ -2766,7 +2765,7 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         $('fsp-logo')?.focus({ preventScroll: true });
     };
 
-    // Back to top lives in the bar, at the right end of the page buttons. This floating one (bottom right) stands in
+    // Back to top lives in the bar, right after the Last page button. This floating one (bottom right) stands in
     // only when that one is out of sight: sticky bar turned off, bar minimised, or no page buttons.
     function buildToTop() {
         const btn = document.createElement('button');
