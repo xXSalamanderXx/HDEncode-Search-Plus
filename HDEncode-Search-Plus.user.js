@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.0.1
+// @version      2.0.2
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.1';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.2';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -411,10 +411,10 @@
     }
 
     function parseYear(title) {
-        const years = [...stripSize(title).matchAll(/(?:^|[\s.(_-])((?:19|20)\d{2})(?=$|[\s.)_-])/g)].map(m => ({ y: +m[1], at: m.index }));
-        if (!years.length) return null;
-        // "1917.2019.1080p": a year that opens the title is part of the name when another follows.
-        return (years.length > 1 && years[0].at === 0 ? years[1] : years[0]).y;
+        // The last plausible year is the release year: "1917.2019", "Blade.Runner.2049.2017", "Wonder.Woman.1984.2020".
+        const latest = new Date().getFullYear() + 1;
+        const years = [...stripSize(title).matchAll(/(?:^|[\s.(_-])((?:19|20)\d{2})(?=$|[\s.)_-])/g)].map(m => +m[1]).filter(y => y <= latest);
+        return years.length ? years[years.length - 1] : null;
     }
 
     // "The.Cat.In.The.Hat.2026.2160p.AMZN… – 15.4 GB" -> "The Cat In The Hat 2026"; "Show.S01E06.HDR…" -> "Show".
@@ -2247,13 +2247,23 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
             menu.hidden = !open;
             btn.setAttribute('aria-expanded', String(open));
             if (open) {
-                if (menuId === 'fsp-presets-menu') renderPresets();
+                if (menuId === 'fsp-presets-menu') {
+                    renderPresets();
+                    // It opens to the right of its button; flip it when that would run off the screen.
+                    menu.style.removeProperty('left');
+                    menu.style.removeProperty('right');
+                    if (menu.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
+                        menu.style.left = 'auto';
+                        menu.style.right = '0';
+                    }
+                }
                 if (focusFirst) (menu.querySelector('[aria-current]') || items()[0])?.focus();
             }
         };
         btn.addEventListener('click', () => setOpen(menu.hidden, false));
         btn.addEventListener('keydown', e => {
             if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true, true); }
+            else if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); e.stopPropagation(); setOpen(false); }
         });
         menu.addEventListener('keydown', e => {
             const list = items();
