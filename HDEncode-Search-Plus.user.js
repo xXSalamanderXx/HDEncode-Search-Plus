@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.6
+// @version      2.1.7
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.6';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.1.7';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -1175,15 +1175,6 @@
                 el.addEventListener('click', e => { e.preventDefault(); goToLastPage(); });
             }
         }
-        // Back to top: always there, right after Last.
-        const top = document.createElement('button');
-        top.type = 'button';
-        top.className = 'fsp-top-inline';
-        top.title = 'Back to top';
-        top.setAttribute('aria-label', 'Back to top');
-        top.innerHTML = `${ICON.collapse}<span>Top</span>`;
-        top.addEventListener('click', scrollTop);
-        wrap.append(top);
         return wrap;
     }
 
@@ -2033,31 +2024,6 @@ html.fsp-anim #${BAR_ID} #f-progress-bar {
 #${BAR_ID} .fsp-pages .fsp-gap { color: var(--fsp-muted); min-width: 20px; padding: 0 2px; }
 #${BAR_ID} .fsp-pages .fsp-off { color: var(--fsp-muted); border: 1px solid var(--fsp-edge); opacity: .5; cursor: default; }
 #${BAR_ID} .fsp-pages .fsp-busy { cursor: progress; opacity: .7; pointer-events: none; }
-/* back to top: always in the pager, right after Last */
-#${BAR_ID} .fsp-pages button.fsp-top-inline,
-#${BAR_ID} .fsp-pages button.fsp-top-inline:hover,
-#${BAR_ID} .fsp-pages button.fsp-top-inline:focus,
-#${BAR_ID} .fsp-pages button.fsp-top-inline:active {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 34px; height: 32px; padding: 0 12px; margin: 0;
-    border-radius: 9px; cursor: pointer; font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap;
-    color: var(--fsp-a-text); background: var(--fsp-a-soft); border: 1px solid var(--fsp-a-edge); box-shadow: none; text-shadow: none; text-transform: none; letter-spacing: normal; transition: transform .15s;
-}
-#${BAR_ID} .fsp-pages button.fsp-top-inline:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--fsp-a) 22%, transparent); }
-#${BAR_ID} .fsp-pages button.fsp-top-inline:focus:not(:focus-visible) { outline: none; }
-#${BAR_ID} .fsp-pages button.fsp-top-inline:focus-visible { outline: 2px solid var(--fsp-a); outline-offset: 2px; }
-#${BAR_ID} .fsp-pages button.fsp-top-inline svg { width: 15px; height: 15px; flex: none; }
-/* back to top (bottom right, near the end of the page) */
-.fsp-totop {
-    position: fixed; right: 20px; bottom: 20px; z-index: 2147483644; width: 46px; height: 46px; padding: 0; margin: 0;
-    display: grid; place-items: center; border-radius: 14px; cursor: pointer; color: var(--fsp-a-text);
-    border: 1px solid color-mix(in srgb, var(--fsp-a) 35%, var(--fsp-edge)); background: var(--fsp-bg);
-    box-shadow: 0 10px 28px rgba(0,0,0,.35), 0 0 0 4px color-mix(in srgb, var(--fsp-a) 10%, transparent);
-    opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
-}
-.fsp-totop.fsp-show { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .2s ease, visibility 0s; }
-.fsp-totop:hover { transform: translateY(-2px); border-color: var(--fsp-a-edge); }
-.fsp-totop:focus-visible { outline: 2px solid var(--fsp-a); outline-offset: 2px; }
-.fsp-totop svg { width: 22px; height: 22px; }
 
 /* compact */
 html.fsp-compact #${BAR_ID} { padding: 10px 12px 12px; border-radius: 14px; }
@@ -2136,6 +2102,11 @@ html.fsp-active:not(.fsp-bar-collapsed) :is(${PAGER_SEL}):not(#${BAR_ID} *) { di
 .fsp-toast button:hover { filter: brightness(1.1); }
 .fsp-toast .fsp-toast-x { width: 30px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--fsp-muted); }
 .fsp-toast .fsp-toast-x:hover { color: var(--fsp-text); }
+/* "Back to Top": a toast at the bottom centre, shown at the end of the scroll */
+.fsp-toast.fsp-top-toast { top: auto; bottom: 18px; padding: 6px; transform: translate(-50%, 14px); }
+.fsp-toast.fsp-top-toast.fsp-show { transform: translate(-50%, 0); }
+.fsp-toast.fsp-top-toast .fsp-toast-main { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px; }
+.fsp-toast.fsp-top-toast .fsp-toast-main svg { width: 16px; height: 16px; flex: none; }
 
 /* floating minimised logo */
 .fsp-fab {
@@ -2760,36 +2731,62 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         return max > 0 ? Math.min(1, scrollY / max) : 0;
     }
 
-    const scrollTop = () => {
-        scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
-        $('fsp-logo')?.focus({ preventScroll: true });
-    };
+    // How far the bottom of the page is below the bottom of the screen, in pixels.
+    function distanceToEnd() {
+        return document.documentElement.scrollHeight - (scrollY + innerHeight);
+    }
 
-    // Back to top lives in the bar, right after the Last page button. This floating one (bottom right) stands in
-    // only when that one is out of sight: sticky bar turned off, bar minimised, or no page buttons.
-    function buildToTop() {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'fsp-totop fsp-ui';
-        btn.title = 'Back to top';
-        btn.setAttribute('aria-label', 'Back to top');
-        btn.innerHTML = ICON.collapse;
-        btn.addEventListener('click', scrollTop);
-        document.body.append(btn);
+    // "Back to Top": a toast at the bottom centre once you reach the end. It stays until you close it or scroll
+    // back up a bit; after closing it comes back the next time you reach the end.
+    function buildBackToTop() {
+        const toast = document.createElement('div');
+        toast.className = 'fsp-toast fsp-top-toast fsp-ui';
+        toast.setAttribute('role', 'region');
+        toast.setAttribute('aria-label', 'Back to Top');
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'fsp-toast-main';
+        go.innerHTML = `${ICON.collapse}<span>Back to Top</span>`;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'fsp-toast-x';
+        close.title = 'Close';
+        close.setAttribute('aria-label', 'Close');
+        close.innerHTML = ICON.close;
+        toast.append(go, close);
+        document.body.append(toast);
+
+        let shown = false;
+        let closed = false;
+        let peak = 0;
+        const setShown = on => {
+            shown = on;
+            toast.classList.toggle('fsp-show', on);
+            go.tabIndex = close.tabIndex = on ? 0 : -1;
+        };
+        go.addEventListener('click', () => {
+            setShown(false);
+            scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+            $('fsp-logo')?.focus({ preventScroll: true });
+        });
+        close.addEventListener('click', () => { setShown(false); closed = true; });
+
         let queued = false;
         const update = () => {
             queued = false;
-            const inBar = state.bar?.querySelector('.fsp-top-inline')?.getBoundingClientRect();
-            const inBarSeen = !!inBar && inBar.width > 0 && inBar.bottom > 0 && inBar.top < innerHeight;
-            const show = scrollY > 0 && scrollFraction() >= 0.95 && !inBarSeen;
-            btn.classList.toggle('fsp-show', show);
-            btn.tabIndex = show ? 0 : -1;
+            const left = distanceToEnd();
+            if (shown) {
+                peak = Math.max(peak, scrollY);
+                if (scrollY < peak - 150) setShown(false); // scrolled back up a bit
+            } else if (closed) {
+                if (left > 300) closed = false; // away from the end: show it again next time
+            } else if (scrollY > 0 && left <= 120) {
+                peak = scrollY;
+                setShown(true);
+            }
         };
-        const soon = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-        addEventListener('scroll', soon, { passive: true });
-        addEventListener('resize', soon, { passive: true });
-        state.updateToTop = soon;
-        update();
+        addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+        setShown(false);
     }
 
     // While the sticky bar is pinned to the top it drops the tip, tips and pagination (until the last 5% of the scroll).
@@ -2823,18 +2820,15 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
             void bar.offsetHeight;
             if (prev) html.setProperty('overflow-anchor', prev); else html.removeProperty('overflow-anchor');
         };
-        // In the last 5% of the scroll the bar grows back to full size, so its pager (and the back to top
-        // button beside it) is there without scrolling up.
+        // In the last 5% of the scroll the bar grows back to full size, so its pager is there without scrolling up.
         // It shrinks again below 92%, so it doesn't flicker at the edge.
         let atEnd = false;
         const check = () => {
             queued = false;
             const f = scrollFraction();
             atEnd = f >= (atEnd ? 0.92 : 0.95);
-            bar.classList.toggle('fsp-at-end', atEnd && scrollY > 0);
             const stuck = settings.sticky && !settings.collapsed && !atEnd && sentinel.getBoundingClientRect().top < top - 1;
             if (stuck !== bar.classList.contains('fsp-stuck')) setStuck(stuck);
-            state.updateToTop?.();
         };
         state.checkSticky = () => { measure(); check(); };
         addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
@@ -2853,7 +2847,7 @@ html.fsp-unlock-page .content-protector-form-submit:disabled, html.fsp-unlock-pa
         state.root.before(bar);
         // In the posts column, right under the bar, so it lines up with the releases.
         bar.after(buildEmptyState());
-        buildToTop();
+        buildBackToTop();
         watchSticky(bar);
         buildFab();
         $('fsp-empty-clear').addEventListener('click', () => clearFilters());
