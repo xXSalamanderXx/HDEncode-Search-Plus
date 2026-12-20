@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.0.2
+// @version      2.0.3
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -41,7 +41,7 @@
 
     // ---------- constants ----------
     const SCRIPT_NAME = 'HD-Encode Search+';
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.2';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info?.script?.version) || '2.0.3';
     const REPO_URL = 'https://github.com/xXSalamanderXx/HDEncode-Search-Plus';
     const SUPPORT_URL = 'https://buymeacoffee.com/SinZZzz';
     const BAR_ID = 'hdencode-search-plus-bar';
@@ -2056,7 +2056,7 @@ html.fsp-anim .fsp-cardpanel:not([hidden]) { animation: fsp-rise .18s ease-out b
     color: var(--fsp-text); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 4; scrollbar-width: thin;
 }
 /* host colour ring around each pill's download symbol */
-.fsp-kw[data-fsp-host] .fsp-dl { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fsp-host, var(--fsp-a)) 85%, transparent); }
+.fsp-kw[data-fsp-host] .fsp-dl { box-shadow: inset 0 0 0 2px var(--fsp-host); } /* solid, on the inside edge: no accent showing around it */
 `;
         (document.head || document.documentElement).append(style);
     }
