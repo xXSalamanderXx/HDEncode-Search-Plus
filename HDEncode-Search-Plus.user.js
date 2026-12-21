@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HD-Encode Search+
 // @namespace    https://hdencode.org/
-// @version      2.1.7
+// @version      2.1.8
 // @description  Fast filtering, live search, parallel page scanning, advanced sorting, filter presets, quick links, NFO panel, saved download links and a modern light/dark UI for HDEncode
 // @author       xXSalamanderXx
 // @license      MIT
@@ -2189,6 +2189,16 @@ html.fsp-glow #${BAR_ID}.fsp-stuck { box-shadow: 0 16px 44px rgba(0,0,0,.45), 0 
 #${BAR_ID}.fsp-stuck .fsp-tip, #${BAR_ID}.fsp-stuck .fsp-label, #${BAR_ID}.fsp-stuck .fsp-help, #${BAR_ID}.fsp-stuck #f-custom-pagination { display: none !important; }
 #${BAR_ID}.fsp-stuck .fsp-body { margin-top: 10px; }
 .fsp-sentinel { display: block; height: 0; margin: 0; padding: 0; border: 0; clear: both; }
+
+/* The site's theme pins the right sidebar (#fixer: Quality, Release Year, Categories, Recommended...) and pops up a
+   menu bar (#revel) with position: fixed once you scroll past them, animated by "transition: all .3s". Pinned,
+   the sidebar leaves the page: when it is the tallest column (few releases left after filtering) the page gets
+   shorter, the browser pulls the scroll back up, the sidebar un-pins, the page grows again... the page judders,
+   flickers and jumps back to the top, and the bottom of a sidebar taller than the screen can't be reached.
+   Keep them in the page, so the page scrolls like a normal one and nothing moves on its own. */
+#fixer, #fixer2, #fixar, #metatv { transition: none !important; }
+.topers, .tvfija, .metafija { position: static !important; top: auto !important; }
+.skl.toprev { display: none !important; }
 
 #${BAR_ID} .fsp-btn svg { width: 15px; height: 15px; }
 

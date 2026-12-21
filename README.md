@@ -91,6 +91,8 @@ A quick-jump menu in the top right takes you to **Home**, **Movies**, **TV Shows
 ### 📌 Sticky Bar
 As you scroll, the bar stays pinned to the top of the screen and trims itself down to the filters and search box. Turn it off in **Settings → Behaviour**.
 
+The page itself scrolls like a normal page: the site's right-hand sidebar (Quality, Release Year, Categories, Recommended) stays in place in the page instead of pinning itself to the screen, which used to make the page judder, flicker or jump back to the top.
+
 ### 🪄 Minimise to a Floating Logo
 The ⌃ button (or clicking the bar's logo) hides the bar and leaves a small floating square in the top right: the logo with a little expand arrow. **Drag it anywhere** on the screen (arrow keys work too) and it remembers the spot. The site's own pagination comes back while minimised, and a dot on the logo shows when filters are hiding releases. Click the logo to bring the bar back.
 
